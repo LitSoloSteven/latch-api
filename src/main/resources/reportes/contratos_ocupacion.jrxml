@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="contratos_ocupacion" pageWidth="842" pageHeight="595" orientation="Landscape"
+              columnWidth="782" leftMargin="30" rightMargin="30" topMargin="24" bottomMargin="24">
+
+    <parameter name="TITULO_SISTEMA" class="java.lang.String"/>
+    <parameter name="GENERADO_POR" class="java.lang.String"/>
+    <parameter name="TOTAL_CONTRATOS" class="java.lang.Integer"/>
+    <parameter name="CONTRATOS_VIGENTES" class="java.lang.Integer"/>
+    <parameter name="CONTRATOS_POR_VENCER" class="java.lang.Integer"/>
+    <parameter name="TOTAL_UNIDADES" class="java.lang.Integer"/>
+    <parameter name="UNIDADES_OCUPADAS" class="java.lang.Integer"/>
+    <parameter name="PORCENTAJE_OCUPACION" class="java.lang.String"/>
+
+    <field name="inquilino" class="java.lang.String"/>
+    <field name="unidad" class="java.lang.String"/>
+    <field name="reservaUnidad" class="java.lang.String"/>
+    <field name="estadoContrato" class="java.lang.String"/>
+    <field name="fechaInicio" class="java.time.LocalDate"/>
+    <field name="fechaFin" class="java.time.LocalDate"/>
+    <field name="canon" class="java.math.BigDecimal"/>
+    <field name="moneda" class="java.lang.String"/>
+
+    <title height="94">
+        <element kind="rectangle" x="0" y="0" width="782" height="42" backcolor="#0F172A">
+            <pen lineWidth="0.0"/>
+        </element>
+        <element kind="textField" x="14" y="6" width="520" height="30" forecolor="#FFFFFF" vTextAlign="Middle" fontSize="15.0" bold="true">
+            <expression><![CDATA[$P{TITULO_SISTEMA} == null ? "LATCH — Resumen de Contratos y Ocupación" : $P{TITULO_SISTEMA}]]></expression>
+        </element>
+        <element kind="textField" x="540" y="10" width="228" height="22" forecolor="#E2E8F0" hTextAlign="Right" vTextAlign="Middle" fontSize="9.5" bold="true">
+            <expression><![CDATA["Ocupación: " + ($P{UNIDADES_OCUPADAS} == null ? 0 : $P{UNIDADES_OCUPADAS}) + " / " + ($P{TOTAL_UNIDADES} == null ? 0 : $P{TOTAL_UNIDADES}) + " (" + ($P{PORCENTAJE_OCUPACION} == null ? "0.0%" : $P{PORCENTAJE_OCUPACION}) + ")"]]></expression>
+        </element>
+
+        <element kind="rectangle" x="0" y="48" width="782" height="24" backcolor="#F1F5F9">
+            <pen lineWidth="0.5" lineColor="#E2E8F0"/>
+        </element>
+        <element kind="textField" x="10" y="50" width="762" height="20" forecolor="#0F172A" vTextAlign="Middle" fontSize="9.0" bold="true">
+            <expression><![CDATA["Total contratos: " + ($P{TOTAL_CONTRATOS} == null ? 0 : $P{TOTAL_CONTRATOS}) + "   |   Vigentes: " + ($P{CONTRATOS_VIGENTES} == null ? 0 : $P{CONTRATOS_VIGENTES}) + "   |   Por vencer: " + ($P{CONTRATOS_POR_VENCER} == null ? 0 : $P{CONTRATOS_POR_VENCER})]]></expression>
+        </element>
+
+        <element kind="textField" x="0" y="74" width="782" height="16" forecolor="#475569" vTextAlign="Middle" fontSize="8.5">
+            <expression><![CDATA["Generado por: " + ($P{GENERADO_POR} == null || $P{GENERADO_POR}.isBlank() ? "Sistema" : $P{GENERADO_POR})]]></expression>
+        </element>
+    </title>
+
+    <columnHeader height="26">
+        <element kind="rectangle" x="0" y="0" width="782" height="24" backcolor="#E2E8F0">
+            <pen lineWidth="0.0"/>
+        </element>
+        <element kind="staticText" x="6" y="0" width="159" height="24" forecolor="#0F172A" vTextAlign="Middle" fontSize="9.0" bold="true">
+            <text><![CDATA[Inquilino]]></text>
+        </element>
+        <element kind="staticText" x="165" y="0" width="215" height="24" forecolor="#0F172A" vTextAlign="Middle" fontSize="9.0" bold="true">
+            <text><![CDATA[Unidad / Propiedad]]></text>
+        </element>
+        <element kind="staticText" x="380" y="0" width="85" height="24" forecolor="#0F172A" vTextAlign="Middle" fontSize="9.0" bold="true">
+            <text><![CDATA[Estado]]></text>
+        </element>
+        <element kind="staticText" x="465" y="0" width="95" height="24" forecolor="#0F172A" vTextAlign="Middle" fontSize="9.0" bold="true">
+            <text><![CDATA[Ocupación]]></text>
+        </element>
+        <element kind="staticText" x="560" y="0" width="112" height="24" forecolor="#0F172A" vTextAlign="Middle" fontSize="9.0" bold="true">
+            <text><![CDATA[Vigencia]]></text>
+        </element>
+        <element kind="staticText" x="672" y="0" width="104" height="24" forecolor="#0F172A" hTextAlign="Right" vTextAlign="Middle" fontSize="9.0" bold="true">
+            <text><![CDATA[Canon]]></text>
+        </element>
+    </columnHeader>
+
+    <detail>
+        <band height="24">
+            <element kind="textField" x="6" y="2" width="159" height="18" forecolor="#1E293B" vTextAlign="Middle" fontSize="9.0" textAdjust="StretchHeight">
+                <expression><![CDATA[$F{inquilino} == null || $F{inquilino}.isBlank() ? "—" : $F{inquilino}]]></expression>
+            </element>
+            <element kind="textField" x="165" y="2" width="215" height="18" forecolor="#1E293B" vTextAlign="Middle" fontSize="9.0" textAdjust="StretchHeight">
+                <expression><![CDATA[$F{unidad} == null || $F{unidad}.isBlank() ? "—" : $F{unidad}]]></expression>
+            </element>
+            <element kind="textField" x="380" y="2" width="85" height="18" forecolor="#0F172A" vTextAlign="Middle" fontSize="9.0" bold="true">
+                <expression><![CDATA[$F{estadoContrato} == null || $F{estadoContrato}.isBlank() ? "—" : $F{estadoContrato}]]></expression>
+            </element>
+            <element kind="textField" x="465" y="2" width="95" height="18" forecolor="#334155" vTextAlign="Middle" fontSize="9.0">
+                <expression><![CDATA[$F{reservaUnidad} == null || $F{reservaUnidad}.isBlank() ? "—" : $F{reservaUnidad}]]></expression>
+            </element>
+            <element kind="textField" x="560" y="2" width="112" height="18" forecolor="#334155" vTextAlign="Middle" fontSize="8.5">
+                <expression><![CDATA[($F{fechaInicio} == null ? "—" : $F{fechaInicio}.toString()) + " a " + ($F{fechaFin} == null ? "—" : $F{fechaFin}.toString())]]></expression>
+            </element>
+            <element kind="textField" x="672" y="2" width="104" height="18" forecolor="#0F172A" hTextAlign="Right" vTextAlign="Middle" fontSize="9.0">
+                <expression><![CDATA[(new java.text.DecimalFormat("#,##0.00", new java.text.DecimalFormatSymbols(java.util.Locale.US))).format($F{canon} == null ? java.math.BigDecimal.ZERO : $F{canon}) + ($F{moneda} == null || $F{moneda}.isBlank() ? "" : " " + $F{moneda})]]></expression>
+            </element>
+            <element kind="line" x="0" y="22" width="782" height="1" forecolor="#E2E8F0">
+                <pen lineWidth="0.5"/>
+            </element>
+        </band>
+    </detail>
+
+    <pageFooter height="22">
+        <element kind="textField" x="0" y="2" width="660" height="18" forecolor="#64748B" vTextAlign="Middle" fontSize="8.5">
+            <expression><![CDATA["Latch · Documento generado automáticamente"]]></expression>
+        </element>
+        <element kind="textField" x="660" y="2" width="90" height="18" forecolor="#64748B" hTextAlign="Right" vTextAlign="Middle" fontSize="8.5">
+            <expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de "]]></expression>
+        </element>
+        <element kind="textField" x="750" y="2" width="32" height="18" forecolor="#64748B" vTextAlign="Middle" fontSize="8.5" evaluationTime="Report">
+            <expression><![CDATA[$V{PAGE_NUMBER}]]></expression>
+        </element>
+    </pageFooter>
+</jasperReport>
