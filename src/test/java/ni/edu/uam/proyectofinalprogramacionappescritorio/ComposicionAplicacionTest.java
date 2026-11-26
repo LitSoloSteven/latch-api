@@ -75,7 +75,8 @@ class ComposicionAplicacionTest {
             assertTrue(servidor.tieneRuta(RequestMethod.POST, "/api/v1/adjuntos"));
             assertTrue(servidor.tieneRuta(RequestMethod.POST, "/api/v1/reportes/generar"));
             assertTrue(servidor.tieneRuta(RequestMethod.POST, "/api/v1/admin/respaldos"));
-            assertEquals(93, servidor.operacionesApi());
+            assertTrue(servidor.tieneRuta(RequestMethod.POST, "/api/v1/tasas/{id}/revisiones"));
+            assertEquals(94, servidor.operacionesApi());
         }
     }
 }

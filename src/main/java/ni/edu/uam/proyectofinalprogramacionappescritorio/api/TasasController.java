@@ -43,6 +43,11 @@ public class TasasController {
         return RespuestasApi.json(rutas.registrarTasa(PeticionSpring.desde(peticion)));
     }
 
+    @PostMapping({"/api/v1/tasas/{id}/revisiones", "/api/v1/tasas/{id}/revisiones/"})
+    public ResponseEntity<String> editar(HttpServletRequest peticion) throws Exception {
+        return RespuestasApi.json(rutas.editar(PeticionSpring.desde(peticion)));
+    }
+
     @PostMapping({"/api/v1/tasas/{id}/autorizar", "/api/v1/tasas/{id}/autorizar/"})
     public ResponseEntity<String> autorizar(HttpServletRequest peticion) throws Exception {
         return RespuestasApi.json(rutas.autorizar(PeticionSpring.desde(peticion)));

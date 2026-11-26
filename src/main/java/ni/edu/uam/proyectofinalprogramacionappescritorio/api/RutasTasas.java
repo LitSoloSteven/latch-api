@@ -45,9 +45,13 @@ public final class RutasTasas {
         LocalDate fecha = fechaOpcional(contexto.consulta("fecha"));
         Boolean autorizada = booleano(contexto.consulta("autorizada"));
         int limite = limite(contexto.consulta("limite"));
+        String vista = contexto.consulta("vista");
+        if (vista != null && !vista.equals("operativa")) {
+            throw ExcepcionApi.solicitudInvalida("La vista de tasas debe ser operativa.");
+        }
 
         ListaTasasResponse respuesta = enSesion(contexto, () -> {
-            List<TasaResponse> tasas = servicio.listar(fecha, autorizada, limite)
+            List<TasaResponse> tasas = servicio.listar(fecha, autorizada, limite, "operativa".equals(vista))
                     .stream().map(RutasTasas::respuesta).toList();
             return new ListaTasasResponse(tasas);
         });
@@ -89,6 +93,21 @@ public final class RutasTasas {
         }
     }
 
+    public RespuestaJson editar(PeticionApi contexto) throws Exception {
+        UUID id = identificador(contexto.parametro("id"));
+        TasaRequest solicitud = Json.leer(contexto.leerCuerpo(), TasaRequest.class);
+        LocalDate fecha = fechaRequerida(solicitud.fecha());
+        BigDecimal tasa = decimal(solicitud.tasa());
+        try {
+            var revision = enSesion(contexto, () -> servicio.editar(id, fecha, tasa, solicitud.fuente()));
+            return RespuestaJson.creado(respuesta(revision.orElseThrow(ExcepcionApi::noEncontrado)));
+        } catch (ConflictoDatosException e) {
+            throw ExcepcionApi.conflicto(e.getMessage());
+        } catch (IllegalArgumentException e) {
+            throw ExcepcionApi.entidadNoProcesable(e.getMessage());
+        }
+    }
+
     public RespuestaJson autorizar(PeticionApi contexto) throws Exception {
         UUID id = identificador(contexto.parametro("id"));
         AutorizarTasaRequest solicitud = Json.leer(
@@ -104,6 +123,9 @@ public final class RutasTasas {
                     () -> servicio.autorizar(id, solicitud.motivo(), confirmarFueraDeBanda));
             return RespuestaJson.ok(respuesta(autorizada.orElseThrow(ExcepcionApi::noEncontrado)));
         } catch (ConflictoDatosException e) {
+            if (TipoCambioService.MENSAJE_PROPUESTA_ANTERIOR.equals(e.getMessage())) {
+                throw ExcepcionApi.conflicto(e.getMessage());
+            }
             throw new ExcepcionApi(409, "ERR-060", TipoCambioService.MENSAJE_TASA_DUPLICADA);
         } catch (IllegalArgumentException e) {
             throw ExcepcionApi.entidadNoProcesable(e.getMessage());

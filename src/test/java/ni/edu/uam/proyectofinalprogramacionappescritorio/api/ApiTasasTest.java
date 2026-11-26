@@ -248,21 +248,65 @@ class ApiTasasTest {
     }
 
     @Test
-    void noPermiteDosAutorizadasParaLaMismaFecha() throws Exception {
+    void editaLaPropuestaVigenteYAlAutorizarCierraLaFecha() throws Exception {
         String token = login(nombrePropietario);
         TasaResponse primera = registrar(token, FECHA, "36.75", "BCN");
-        TasaResponse segunda = registrar(token, FECHA, "37.10", "BCN");
-        postJson("/api/v1/tasas/" + primera.id() + "/autorizar",
-                "{\"motivo\":\"Primera\"}", token);
+        String datos = GSON.toJson(new TasaRequest(FECHA.toString(), "37.10", "Fuente corregida"));
+        String revisiones = "/api/v1/tasas/" + primera.id() + "/revisiones";
+        String autorizarPrimera = "/api/v1/tasas/" + primera.id() + "/autorizar";
+        String motivo = "{\"motivo\":\"Tasa revisada\"}";
 
-        HttpResponse<String> respuesta = postJson(
-                "/api/v1/tasas/" + segunda.id() + "/autorizar",
-                "{\"motivo\":\"Segunda\"}", token);
+        assertEquals(409, postJson("/api/v1/tasas", datos, token).statusCode());
+        String otraFecha = GSON.toJson(new TasaRequest(FECHA.minusDays(1).toString(), "37.10", "BCN"));
+        assertEquals(422, postJson(revisiones, otraFecha, token).statusCode());
 
+        var respuestaEdicion = postJson(revisiones, datos, login(nombreAsistente));
+        assertEquals(201, respuestaEdicion.statusCode(), respuestaEdicion.body());
+        TasaResponse vigente = GSON.fromJson(respuestaEdicion.body(), TasaResponse.class);
+        assertNotEquals(primera.id(), vigente.id());
+        assertEquals("37.10000000", vigente.nioPorUsd());
+        assertEquals("Fuente corregida", vigente.fuente());
+        assertEquals(409, postJson(revisiones, datos, token).statusCode());
+        assertEquals(409, postJson(autorizarPrimera, motivo, token).statusCode());
+
+        String lista = "/api/v1/tasas?fecha=" + FECHA;
+        assertEquals(List.of(vigente.id()), GSON.fromJson(get(lista + "&vista=operativa", token).body(),
+                ListaTasasResponse.class).tasas().stream().map(TasaResponse::id).toList());
+
+        String rutaVigente = "/api/v1/tasas/" + vigente.id();
+        var autorizacion = postJson(rutaVigente + "/autorizar", motivo, token);
+        assertEquals(200, autorizacion.statusCode(), autorizacion.body());
+        TasaResponse autorizada = GSON.fromJson(autorizacion.body(), TasaResponse.class);
+        assertEquals(List.of(autorizada.id()), GSON.fromJson(get(lista + "&vista=operativa", token).body(),
+                ListaTasasResponse.class).tasas().stream().map(TasaResponse::id).toList());
+        assertEquals(2, GSON.fromJson(get(lista + "&autorizada=false", token).body(),
+                ListaTasasResponse.class).tasas().size());
+
+        var nuevoRegistro = postJson("/api/v1/tasas", datos, token);
+        assertEquals(409, nuevoRegistro.statusCode());
+        assertEquals(TipoCambioService.MENSAJE_TASA_DUPLICADA, error(nuevoRegistro).error().mensaje());
+        assertEquals(409, postJson(rutaVigente + "/revisiones", datos, token).statusCode());
+        var respuesta = postJson(autorizarPrimera, motivo, token);
         assertEquals(409, respuesta.statusCode());
         assertEquals("ERR-060", error(respuesta).error().codigo());
-        assertEquals(TipoCambioService.MENSAJE_TASA_DUPLICADA,
-                error(respuesta).error().mensaje());
+    }
+
+    @Test
+    void dosRegistrosConcurrentesDejanUnaSolaPropuestaVigente() throws Exception {
+        String token = login(nombreAsistente);
+        String datos = GSON.toJson(new TasaRequest(FECHA.toString(), "37.10", "BCN"));
+        HttpRequest peticion = HttpRequest.newBuilder(URI.create(base + "/api/v1/tasas"))
+                .timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + token)
+                .POST(HttpRequest.BodyPublishers.ofString(datos, StandardCharsets.UTF_8))
+                .build();
+        var primera = cliente.sendAsync(peticion, HttpResponse.BodyHandlers.ofString());
+        var segunda = cliente.sendAsync(peticion, HttpResponse.BodyHandlers.ofString());
+        assertEquals(List.of(201, 409), java.util.stream.Stream.of(primera.get(), segunda.get())
+                .map(HttpResponse::statusCode).sorted().toList());
+        assertEquals(1, GSON.fromJson(get("/api/v1/tasas?fecha=" + FECHA, token).body(),
+                ListaTasasResponse.class).tasas().size());
     }
 
     @Test

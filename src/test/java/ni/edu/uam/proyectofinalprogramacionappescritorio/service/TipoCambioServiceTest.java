@@ -117,11 +117,11 @@ class TipoCambioServiceTest {
     void noPermiteDosTasasAutorizadasParaLaMismaFecha() {
         entrarComoPropietario();
         TipoCambio primera = servicio.registrar(FECHA, new BigDecimal("36.75"), "BCN");
-        TipoCambio segunda = servicio.registrar(FECHA, new BigDecimal("37.10"), "BCN");
-        servicio.autorizar(primera.getId(), "Primera autorización").orElseThrow();
+        TipoCambio segunda = servicio.editar(primera.getId(), FECHA, new BigDecimal("37.10"), "BCN").orElseThrow();
+        servicio.autorizar(segunda.getId(), "Primera autorización").orElseThrow();
 
         ConflictoDatosException error = assertThrows(ConflictoDatosException.class,
-                () -> servicio.autorizar(segunda.getId(), "Segunda autorización"));
+                () -> servicio.autorizar(primera.getId(), "Segunda autorización"));
         assertEquals(TipoCambioService.MENSAJE_TASA_DUPLICADA, error.getMessage());
         assertEquals(1, servicio.listar(FECHA, true, 50).size());
     }
