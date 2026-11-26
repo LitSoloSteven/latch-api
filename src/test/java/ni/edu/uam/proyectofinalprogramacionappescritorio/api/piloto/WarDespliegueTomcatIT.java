@@ -66,7 +66,9 @@ class WarDespliegueTomcatIT {
 
         List<String> libs = new ArrayList<>();
         List<String> plantillas = new ArrayList<>();
+        String dto = "WEB-INF/classes/" + LoginResponse.class.getName().replace('.', '/') + ".class";
         try (ZipFile zip = new ZipFile(war.toFile())) {
+            assertNotNull(zip.getEntry(dto), "ROOT.war debe incluir los DTO HTTP");
             Enumeration<? extends ZipEntry> entradas = zip.entries();
             while (entradas.hasMoreElements()) {
                 String nombre = entradas.nextElement().getName();
@@ -78,8 +80,8 @@ class WarDespliegueTomcatIT {
             }
         }
 
-        assertTrue(libs.stream().anyMatch(l -> l.contains("latch-contrato-")),
-                "ROOT.war debe incluir latch-contrato");
+        assertTrue(libs.stream().noneMatch(l -> l.contains("/latch-contrato-")),
+                "ROOT.war debe incluir sus DTO sin depender de un JAR separado");
         assertTrue(libs.stream().noneMatch(l -> l.contains("javafx-")),
                 "ROOT.war no debe incluir dependencias JavaFX: " + libs);
         assertTrue(libs.stream().noneMatch(l -> l.contains("tomcat-embed-")

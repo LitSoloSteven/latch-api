@@ -5,8 +5,9 @@ API REST local de Latch (Spring Boot WebMVC 4.1.2, Hibernate 7.4.6.Final, Postgr
 ## Requisitos previos
 
 - JDK 21 (`JAVA_HOME`).
-- `latch-contrato` instalado en el repositorio local de Maven (`../latch-contrato`: `./mvnw.cmd -B clean install`).
 - PostgreSQL 18 para ejecución real.
+
+El WAR compila sus DTO HTTP desde las fuentes de este proyecto. El escritorio conserva la copia equivalente del contrato en su propio código.
 
 ## Configuración
 
@@ -18,7 +19,7 @@ Copiar `.env.example` a `.env` y completar las credenciales de base de datos y e
 2. Usa un conector HTTP local con `address="127.0.0.1"` y el puerto elegido, por ejemplo `8090`.
 3. Deja disponible el contexto raíz y copia `target/ROOT.war` a `webapps/ROOT.war`.
 4. Configura `-Dlatch.env.path` en `CATALINA_OPTS` con la ruta absoluta al `.env` del servidor. El mismo archivo configura PostgreSQL, `LATCH_ADJUNTOS_DIR` y, si hace falta, `LATCH_PG_BIN_DIR`.
-5. Inicia Tomcat y consulta `http://127.0.0.1:8090/api/v1/salud` antes de abrir [Latch Cliente](https://github.com/LitSoloSteven/latch-cliente).
+5. Inicia Tomcat y consulta `http://127.0.0.1:8090/api/v1/salud` antes de abrir [escritorio Latch](https://github.com/LitSoloSteven/Latch).
 
 ## Comandos principales
 

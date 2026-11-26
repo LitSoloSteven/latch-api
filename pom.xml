@@ -27,11 +27,6 @@
 
     <dependencies>
         <dependency>
-            <groupId>ni.edu.uam</groupId>
-            <artifactId>latch-contrato</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
             <version>${spring-boot.version}</version>
